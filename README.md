@@ -90,6 +90,64 @@ Tests use `TestClient`, so no running server is needed. The planned Phase 1 test
 
 Tools that live on the host, such as Claude Code and its login, are not available inside the Dev Container. Working from the host with the Compose commands above is usually simpler.
 
+## Coding agents, models and providers
+
+The course compares two terminal coding agents. Both can be run from VS Code's integrated terminal.
+
+| | Claude Code | OpenCode |
+|---|---|---|
+| Made by | Anthropic | Open source (opencode.ai) |
+| Models | Anthropic's Claude models by default; can also use a local or other Anthropic-compatible endpoint such as Ollama | Many providers, including Anthropic, OpenAI and local Ollama models |
+| Config | Environment variables and `--model` flag; settings files | `opencode.json` and agent files in `.opencode/agents/` |
+| VS Code | Official extension (see below) plus the CLI in the terminal | Use the CLI in the integrated terminal |
+
+### Claude Code
+
+- Docs: [code.claude.com](https://code.claude.com/docs/en/vs-code)
+- **VS Code:** install the **Claude Code** extension (`anthropic.claude-code`) from the [Marketplace](https://marketplace.visualstudio.com/items/anthropic.claude-code). It needs VS Code 1.94.0 or later. The extension bundles its own copy of Claude Code and gives you a chat panel.
+- **Terminal:** to run `claude` in VS Code's integrated terminal, you also need the standalone CLI installed on the host.
+- Sign in with your Anthropic account, or use a third-party provider such as Amazon Bedrock or Google Cloud. The docs describe the steps for each.
+- Claude Code runs on the host, not in the Docker container, so it can reach the project files and the host's Ollama server.
+
+### OpenCode
+
+- Docs: [opencode.ai/docs/config](https://opencode.ai/docs/en/config/)
+- Install it on the host and run `opencode` from the project folder, in VS Code's integrated terminal.
+- Configuration lives in `opencode.json` (per project, or in `~/.config/opencode/opencode.json` for all projects). Each provider and its models are listed there.
+- Run `/models` inside OpenCode to see which models it can use.
+- This repo's `implementer` subagent is an OpenCode agent: [`.opencode/agents/implementer.md`](.opencode/agents/implementer.md). It is set to `model: ollama/qwen3.5:4b`, so it uses a model from the local Ollama provider. Its permissions limit it to editing and running the pytest command.
+
+### Models and providers
+
+A **model** does the reasoning; a **provider** is the service that serves it. Agent settings name a model as `provider/model`, for example `ollama/qwen3.5:4b`.
+
+| Provider | Where models run | Used for |
+|----------|------------------|----------|
+| Anthropic | Cloud (Claude) | Default for Claude Code; planning and larger tasks |
+| Ollama | Your machine (local server at `http://localhost:11434`) | Cheap, private, runs small models such as `qwen3.5:4b` |
+| Ollama cloud | Ollama's cloud, with an API key | Larger models without local hardware |
+
+**Ollama setup**
+
+1. Install Ollama from [ollama.com](https://ollama.com) and start it.
+2. Download a model: `ollama pull qwen3.5:4b`. Check the name and tag with `ollama list`.
+3. Connect the agent to it:
+   - **OpenCode:** add a provider block to `opencode.json` that uses the `@ai-sdk/openai-compatible` adapter with base URL `http://localhost:11434/v1`, and list the model names exactly as `ollama list` shows them. Docs: [docs.ollama.com/integrations/opencode](https://docs.ollama.com/integrations/opencode).
+   - **Claude Code:** point it at Ollama's Anthropic-compatible API by setting `ANTHROPIC_BASE_URL=http://localhost:11434` and an `ANTHROPIC_AUTH_TOKEN` (any value, such as `ollama`), then start it with `--model`. Docs: [docs.ollama.com/integrations/claude-code](https://docs.ollama.com/integrations/claude-code). If the URL is set and does not respond correctly, Claude Code reports an error rather than falling back to the cloud.
+4. Check the context length. Small local models lose track of tool calls when the context window is short. Raise it with `OLLAMA_CONTEXT_LENGTH` or `num_ctx`; guides suggest starting around 16k to 32k tokens. Sources disagree on the exact minimum, so test with your own model.
+
+**Choosing a model**
+
+- Use a small local model (Ollama) for simple, well-specified tasks. Judge the quality trade-off by checking the output.
+- Use a larger model for planning and review.
+- Smaller models handle long, messy context worse, so keep prompts short and specific.
+
+### Using agents in VS Code
+
+- **Claude Code:** the extension's panel handles chat and edits inside VS Code. Install the CLI too if you want `claude` in the terminal.
+- **OpenCode and Ollama:** neither needs a VS Code extension. Open the integrated terminal (`` Ctrl+` ``), run `opencode` in the project folder, and it reads the files in the workspace. Ollama runs as its own background server; VS Code does not need to know about it.
+- Always run the project's Python through the Docker container, even when an agent runs on the host.
+
 ## Lesson material: agent workflows
 
 This repo is also used to compare ways of driving AI coding agents. The notes are in [lesson-notes.md](lesson-notes.md). The main points:
