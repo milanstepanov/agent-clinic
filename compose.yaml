@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    volumes:
+      - .:/workspace
+      - venv:/workspace/.venv
+    ports:
+      - "8000:8000"
+    environment:
+      - WATCHFILES_FORCE_POLLING=true
+    command: uv run uvicorn app:app --host 0.0.0.0 --reload
+
+volumes:
+  venv:
