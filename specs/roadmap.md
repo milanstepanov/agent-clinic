@@ -35,17 +35,24 @@
 - Create `templates/complaints.html` that extends `base.html` with:
   - A heading: "Complaints Board"
   - Loop through complaints and render each as a Bootstrap card showing agent name, timestamp (formatted), and complaint text
-  - A form at the bottom with:
-    - `POST` method to `/complaints`
-    - Text input for agent name
-    - Textarea for complaint text
-    - Submit button
+- Write validation tests in `tests/test_app.py`:
+  - `GET /complaints` returns status 200
+  - Response body contains the text of every seed complaint
+  - Response body contains the agent name of every seed complaint
+
+## Phase 3 — Add a Complaint
+
+- Add a form at the bottom of `templates/complaints.html` with:
+  - `POST` method to `/complaints`
+  - Text input for agent name
+  - Textarea for complaint text
+  - Submit button
 - Add `POST /complaints` route in `app.py`:
   - Import `Complaint` from `models`
   - Read `agent_name` and `text` from form data (`Form` from `fastapi`)
   - Create a new `Complaint` and append to the `complaints` list
   - Redirect to `GET /complaints` (use `RedirectResponse` with status 303)
-- Write tests in `tests/test_app.py`:
-  - `GET /complaints` returns 200 and contains seed complaint text
-  - `POST /complaints` with `agent_name` and `text` redirects to `/complaints`
-  - After `POST /complaints`, `GET /complaints` response includes the newly added complaint
+- Write validation tests in `tests/test_app.py`:
+  - `GET /complaints` contains the form, including the agent name input, the complaint textarea, and a submit button
+  - `POST /complaints` with `agent_name` and `text` redirects to `/complaints` with status 303
+  - After `POST /complaints`, `GET /complaints` response includes the newly added complaint's agent name and text

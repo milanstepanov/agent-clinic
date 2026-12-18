@@ -7,4 +7,20 @@
 - We can chose a cheaper model to run simple tasks and use a bigger model for planning
 
 ### Comparison
-![alt text](lesson-notes-data/image.png)
+![alt text](lesson-notes-data/image-cloud.png)
+
+![alt text](lesson-notes-data/image-hybrid.png)
+
+### Subagent specialist
+
+```
+Read @specs/mission.md, @specs/tech-stack.md, and @specs/roadmap.md. Run only Phase 1.
+
+Read the phase's target files, then delegate this phase exactly once to a fresh `@implementer` subagent with a compact, self-contained packet: repo-relative writable paths, complete required final state, and exact behavior/tests to preserve. Do not refer the child to specification files or include file contents. Do not provide complete files, complete functions, code blocks, pseudocode, or line-by-line implementations. Include exact literals, imports, route signatures, API constraints, test semantics, and preserved behavior when they are contract requirements.
+
+Include this exact instruction: "For every writable file, use `write` with its complete final content; never use `edit`." Do not modify phase files or use another agent.
+
+Tell the child this is its final tool call and it must stop whether it passes or fails: `"docker compose run --rm app uv run pytest`.
+
+After it returns, use only `read` on the reported changed files. Do not use Bash, glob, task, edit, or write. Report the exact validation result, files changed, and only critical contract violations: missing required strings, routes, imports, or unexpected files.
+```
